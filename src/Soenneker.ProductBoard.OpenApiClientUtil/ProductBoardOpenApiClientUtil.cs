@@ -18,9 +18,10 @@ public sealed class ProductBoardOpenApiClientUtil : IProductBoardOpenApiClientUt
 
     public ProductBoardOpenApiClientUtil(IProductBoardOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<ProductBoardOpenApiClient>(async token =>
+        _client = new AsyncSingleton<ProductBoardOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IProductBoardOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
             {
