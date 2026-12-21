@@ -14,6 +14,7 @@ namespace Soenneker.ProductBoard.OpenApiClientUtil;
 /// <inheritdoc cref="IProductBoardOpenApiClientUtil" />
 public sealed class ProductBoardOpenApiClientUtil : IProductBoardOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<ProductBoardOpenApiClient> _client;
 
     public ProductBoardOpenApiClientUtil(IProductBoardOpenApiHttpClient httpClientUtil)
@@ -23,7 +24,7 @@ public sealed class ProductBoardOpenApiClientUtil : IProductBoardOpenApiClientUt
             var clientProvider = (IProductBoardOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
             {
                 BaseUrl = httpClient.BaseAddress!.ToString().TrimEnd('/')
             };
